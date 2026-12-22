@@ -107,7 +107,7 @@ export default function LoginPage() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder="000000"
                 className="w-full rounded-md bg-surface-container-lowest border border-outline-variant pl-10 pr-10 py-2.5 text-sm text-on-surface focus:border-primary outline-none"
               />
               <button
