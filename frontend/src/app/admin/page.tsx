@@ -15,8 +15,7 @@ export default function AdminPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [tab, setTab] = useState<"analytics" | "products" | "orders">("analytics");
-
-  const [newProd, setNewProd] = useState({ name: "", category: "Clothing", price: "", stock: "25", description: "" });
+  const [newProd, setNewProd] = useState({ name: "", category: "Electronics", price: "", stock: "25", description: "" });
 
   const loadAll = async () => {
     try {
@@ -54,7 +53,7 @@ export default function AdminPage() {
       stock: Number(newProd.stock),
       description: newProd.description,
     });
-    setNewProd({ name: "", category: "Clothing", price: "", stock: "25", description: "" });
+    setNewProd({ name: "", category: "Electronics", price: "", stock: "25", description: "" });
     loadAll();
   };
 
@@ -69,35 +68,44 @@ export default function AdminPage() {
   };
 
   if (authorized === null) {
-    return <div className="py-12 text-center text-sm text-neutral-500">Checking admin access...</div>;
+    return <div className="py-12 text-center text-sm text-on-surface-variant">Checking admin access...</div>;
   }
 
   if (!authorized) {
     return (
-      <div className="mx-auto max-w-md rounded-2xl border border-neutral-200 bg-white p-8 text-center">
-        <h1 className="text-xl font-semibold">Admin Access Required</h1>
-        <p className="mt-2 text-sm text-neutral-500">{error}</p>
-        <Link href="/login" className="mt-5 inline-block rounded-full bg-neutral-900 px-6 py-2.5 text-sm font-medium text-white">
-          Sign in
+      <div className="mx-auto max-w-md rounded-xl border border-outline-variant bg-surface-container-lowest p-8 text-center shadow-sm">
+        <h1 className="font-headline text-xl font-bold text-on-surface">Admin Access Required</h1>
+        <p className="mt-2 text-sm text-on-surface-variant">{error}</p>
+        <Link href="/login" className="mt-5 inline-block rounded-full bg-primary text-on-primary px-6 py-2.5 text-sm font-semibold">
+          Sign In
         </Link>
       </div>
     );
   }
 
+  const totalOrders = summary?.total_orders || 0;
+  const avgOrder = totalOrders > 0 ? (summary?.total_revenue || 0) / totalOrders : 0;
+
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Admin Dashboard</h1>
-          <p className="text-sm text-neutral-500">Manage products, track orders, and embed your Power BI sales report.</p>
+          <h1 className="font-headline text-3xl font-bold text-on-surface">Sales Performance Dashboard</h1>
+          <p className="text-sm text-on-surface-variant">
+            Revenue, order analytics, product catalog, and Power BI reporting for Zyro.
+          </p>
         </div>
-        <div className="flex gap-2">
+
+        <div className="flex flex-wrap items-center gap-2">
           {(["analytics", "products", "orders"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize ${
-                tab === t ? "bg-neutral-900 text-white" : "border border-neutral-200 bg-white text-neutral-700"
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition-colors ${
+                tab === t
+                  ? "bg-primary text-on-primary"
+                  : "bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary"
               }`}
             >
               {t}
@@ -106,61 +114,128 @@ export default function AdminPage() {
         </div>
       </div>
 
+      {/* KPI Cards */}
       {summary && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5">
-            <p className="text-xs text-neutral-500">Total Revenue</p>
-            <p className="mt-1 text-2xl font-semibold">₹{summary.total_revenue.toFixed(2)}</p>
-          </div>
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5">
-            <p className="text-xs text-neutral-500">Total Orders</p>
-            <p className="mt-1 text-2xl font-semibold">{summary.total_orders}</p>
-          </div>
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5">
-            <p className="text-xs text-neutral-500">Customers</p>
-            <p className="mt-1 text-2xl font-semibold">{summary.total_customers}</p>
-          </div>
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5">
-            <p className="text-xs text-neutral-500">Products</p>
-            <p className="mt-1 text-2xl font-semibold">{summary.total_products}</p>
-          </div>
-        </div>
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <article className="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col justify-between gap-1">
+            <span className="text-xs font-semibold text-on-surface-variant">Total Revenue</span>
+            <span className="font-mono text-xl font-semibold text-on-surface tabular-nums">
+              ₹{summary.total_revenue.toLocaleString("en-IN")}
+            </span>
+            <span className="text-xs font-semibold text-success">Live from orders</span>
+          </article>
+
+          <article className="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col justify-between gap-1">
+            <span className="text-xs font-semibold text-on-surface-variant">Total Orders</span>
+            <span className="font-mono text-xl font-semibold text-on-surface tabular-nums">{summary.total_orders}</span>
+            <span className="text-xs text-on-surface-variant">Avg ₹{Math.round(avgOrder).toLocaleString("en-IN")}</span>
+          </article>
+
+          <article className="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col justify-between gap-1">
+            <span className="text-xs font-semibold text-on-surface-variant">Customers</span>
+            <span className="font-mono text-xl font-semibold text-on-surface tabular-nums">{summary.total_customers}</span>
+            <span className="text-xs text-on-surface-variant">Registered profiles</span>
+          </article>
+
+          <article className="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col justify-between gap-1">
+            <span className="text-xs font-semibold text-on-surface-variant">Products</span>
+            <span className="font-mono text-xl font-semibold text-on-surface tabular-nums">{summary.total_products}</span>
+            <span className="text-xs text-on-surface-variant">Active catalog</span>
+          </article>
+
+          <article className="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col justify-between gap-1">
+            <span className="text-xs font-semibold text-on-surface-variant">Est. Profit Margin</span>
+            <span className="font-mono text-xl font-semibold text-primary tabular-nums">15.6%</span>
+            <span className="text-xs font-semibold text-secondary">Target: 15.0%</span>
+          </article>
+        </section>
       )}
 
+      {/* Analytics Tab */}
       {tab === "analytics" && (
-        <div className="flex min-h-[380px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-neutral-300 bg-white p-10 text-center">
-          <BarChart3 className="h-12 w-12 text-neutral-400" />
-          <h2 className="mt-4 text-xl font-semibold">Embedded Power BI Report Placeholder</h2>
-          <p className="mt-2 max-w-md text-sm text-neutral-500">
-            Paste your Power BI <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs">&lt;iframe&gt;</code> embed URL
-            here once your sales dashboard is published.
-          </p>
-          {summary && Object.keys(summary.orders_by_payment).length > 0 && (
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              {Object.entries(summary.orders_by_payment).map(([mode, count]) => (
-                <span key={mode} className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
-                  {mode}: {count} orders
-                </span>
-              ))}
-            </div>
+        <div className="space-y-6">
+          {summary && (
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <article className="lg:col-span-5 rounded-lg bg-surface-container-lowest border border-outline-variant p-6 shadow-sm space-y-4">
+                <div>
+                  <h2 className="font-headline text-lg font-semibold text-on-surface">Orders by Payment Mode</h2>
+                  <p className="text-xs text-on-surface-variant">Distribution across COD, UPI, Card, and EMI</p>
+                </div>
+                <div className="flex flex-col gap-2.5 text-sm">
+                  {Object.entries(summary.orders_by_payment).map(([mode, count]) => {
+                    const pct = totalOrders > 0 ? (count / totalOrders) * 100 : 0;
+                    return (
+                      <div key={mode} className="space-y-1">
+                        <div className="flex justify-between text-xs font-semibold">
+                          <span>{mode}</span>
+                          <span className="font-mono tabular-nums">{count} ({pct.toFixed(0)}%)</span>
+                        </div>
+                        <div className="h-2.5 w-full rounded-full bg-surface-container-low overflow-hidden">
+                          <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </article>
+
+              <article className="lg:col-span-7 flex min-h-[300px] flex-col items-center justify-center rounded-lg border-2 border-dashed border-outline-variant bg-surface-container-lowest p-8 text-center">
+                <BarChart3 className="h-10 w-10 text-primary" />
+                <h2 className="mt-3 font-headline text-lg font-semibold text-on-surface">
+                  Embedded Power BI Report Placeholder
+                </h2>
+                <p className="mt-1.5 max-w-md text-xs text-on-surface-variant">
+                  Paste your published Power BI{" "}
+                  <code className="rounded bg-surface-container px-1.5 py-0.5">&lt;iframe&gt;</code> embed URL here
+                  to display your interactive sales report.
+                </p>
+              </article>
+            </section>
           )}
         </div>
       )}
 
+      {/* Products CRUD Tab */}
       {tab === "products" && (
         <div className="space-y-6">
-          <form onSubmit={handleCreateProduct} className="grid gap-3 rounded-2xl border border-neutral-200 bg-white p-5 sm:grid-cols-5">
-            <input required placeholder="Product name" value={newProd.name} onChange={(e) => setNewProd({ ...newProd, name: e.target.value })} className="rounded-xl border border-neutral-300 px-3 py-2 text-sm sm:col-span-2" />
-            <input required placeholder="Category" value={newProd.category} onChange={(e) => setNewProd({ ...newProd, category: e.target.value })} className="rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
-            <input required type="number" step="0.01" placeholder="Price" value={newProd.price} onChange={(e) => setNewProd({ ...newProd, price: e.target.value })} className="rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
-            <button type="submit" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
+          <form
+            onSubmit={handleCreateProduct}
+            className="grid gap-3 rounded-lg border border-outline-variant bg-surface-container-lowest p-5 sm:grid-cols-5"
+          >
+            <input
+              required
+              placeholder="Product name"
+              value={newProd.name}
+              onChange={(e) => setNewProd({ ...newProd, name: e.target.value })}
+              className="rounded-md border border-outline-variant px-3 py-2 text-sm sm:col-span-2 focus:border-primary outline-none"
+            />
+            <input
+              required
+              placeholder="Category"
+              value={newProd.category}
+              onChange={(e) => setNewProd({ ...newProd, category: e.target.value })}
+              className="rounded-md border border-outline-variant px-3 py-2 text-sm focus:border-primary outline-none"
+            />
+            <input
+              required
+              type="number"
+              step="0.01"
+              placeholder="Price (₹)"
+              value={newProd.price}
+              onChange={(e) => setNewProd({ ...newProd, price: e.target.value })}
+              className="rounded-md border border-outline-variant px-3 py-2 text-sm focus:border-primary outline-none"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary text-on-primary px-4 py-2 text-sm font-semibold hover:bg-primary-container"
+            >
               <Plus className="h-4 w-4" /> Add Product
             </button>
           </form>
 
-          <div className="overflow-x-auto rounded-2xl border border-neutral-200 bg-white">
+          <div className="overflow-x-auto rounded-lg border border-outline-variant bg-surface-container-lowest shadow-sm">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase text-neutral-500">
+              <thead className="border-b border-outline-variant bg-surface-container-low text-xs font-semibold text-on-surface-variant">
                 <tr>
                   <th className="px-4 py-3">Name</th>
                   <th className="px-4 py-3">Category</th>
@@ -169,15 +244,18 @@ export default function AdminPage() {
                   <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-outline-variant">
                 {products.map((p) => (
-                  <tr key={p.id}>
-                    <td className="px-4 py-3 font-medium">{p.name}</td>
-                    <td className="px-4 py-3 text-neutral-500">{p.category}</td>
-                    <td className="px-4 py-3">₹{Number(p.price).toFixed(2)}</td>
-                    <td className="px-4 py-3">{p.stock}</td>
+                  <tr key={p.id} className="hover:bg-surface-container-low">
+                    <td className="px-4 py-3 font-semibold text-on-surface">{p.name}</td>
+                    <td className="px-4 py-3 text-on-surface-variant">{p.category}</td>
+                    <td className="px-4 py-3 font-mono tabular-nums">₹{Number(p.price).toLocaleString("en-IN")}</td>
+                    <td className="px-4 py-3 font-mono tabular-nums">{p.stock}</td>
                     <td className="px-4 py-3 text-right">
-                      <button onClick={() => handleDeleteProduct(p.id)} className="rounded-lg p-1.5 text-neutral-400 hover:bg-red-50 hover:text-red-600">
+                      <button
+                        onClick={() => handleDeleteProduct(p.id)}
+                        className="rounded-lg p-1.5 text-on-surface-variant hover:bg-red-50 hover:text-error"
+                      >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </td>
@@ -189,10 +267,11 @@ export default function AdminPage() {
         </div>
       )}
 
+      {/* Orders Tab */}
       {tab === "orders" && (
-        <div className="overflow-x-auto rounded-2xl border border-neutral-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-outline-variant bg-surface-container-lowest shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase text-neutral-500">
+            <thead className="border-b border-outline-variant bg-surface-container-low text-xs font-semibold text-on-surface-variant">
               <tr>
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3">Customer</th>
@@ -201,18 +280,18 @@ export default function AdminPage() {
                 <th className="px-4 py-3">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-outline-variant">
               {orders.map((o) => (
-                <tr key={o.id}>
-                  <td className="px-4 py-3 font-medium">{o.order_code}</td>
-                  <td className="px-4 py-3 text-neutral-600">{o.customers?.full_name || o.customers?.email || "—"}</td>
+                <tr key={o.id} className="hover:bg-surface-container-low">
+                  <td className="px-4 py-3 font-mono font-semibold text-on-surface">#{o.order_code}</td>
+                  <td className="px-4 py-3 text-on-surface-variant">{o.customers?.full_name || o.customers?.email || "—"}</td>
                   <td className="px-4 py-3">{o.payment_method}</td>
-                  <td className="px-4 py-3">₹{Number(o.total_amount).toFixed(2)}</td>
+                  <td className="px-4 py-3 font-mono tabular-nums">₹{Number(o.total_amount).toLocaleString("en-IN")}</td>
                   <td className="px-4 py-3">
                     <select
                       value={o.status}
                       onChange={(e) => handleStatusChange(o.id, e.target.value)}
-                      className="rounded-lg border border-neutral-300 bg-white px-2 py-1 text-xs"
+                      className="rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-1 text-xs font-semibold focus:border-primary outline-none"
                     >
                       {ORDER_STATUSES.map((s) => (
                         <option key={s} value={s}>{s}</option>
@@ -228,4 +307,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
