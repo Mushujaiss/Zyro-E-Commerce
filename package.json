@@ -1,12 +1,12 @@
 {
   "name": "zyro-e-commerce",
   "private": true,
+  "dependencies": {
+    "next": "15.5.9"
+  },
   "scripts": {
     "install:frontend": "npm --prefix frontend ci",
     "build": "npm --prefix frontend run build",
     "start": "npm --prefix frontend run start"
-  },
-  "dependencies": {
-    "next": "15.2.3"
   }
 }
