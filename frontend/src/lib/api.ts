@@ -1,7 +1,7 @@
 import { supabase } from "./supabase";
 import type { AnalyticsSummary, Order, PaymentMethod, Product, UserProfile } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
 async function getAuthHeader(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
