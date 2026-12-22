@@ -5,5 +5,8 @@
     "install:frontend": "npm --prefix frontend ci",
     "build": "npm --prefix frontend run build",
     "start": "npm --prefix frontend run start"
+  },
+  "dependencies": {
+    "next": "15.2.3"
   }
 }
