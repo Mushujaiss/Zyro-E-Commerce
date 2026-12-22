@@ -1,0 +1,11 @@
+{
+  "name": "zyro-e-commerce",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "cd frontend && npm run build"
+  },
+  "dependencies": {
+    "next": "15.2.3"
+  }
+}
