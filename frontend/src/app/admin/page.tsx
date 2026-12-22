@@ -192,6 +192,35 @@ export default function AdminPage() {
               </article>
             </section>
           )}
+
+          {/* Orders Across India (City Breakdown) */}
+          <article className="rounded-lg bg-surface-container-lowest border border-outline-variant p-6 shadow-sm space-y-4">
+            <div>
+              <h2 className="font-headline text-lg font-semibold text-on-surface">Orders Across India (by City)</h2>
+              <p className="text-xs text-on-surface-variant">Live regional order record from all customers nationwide</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {Object.entries(
+                orders.reduce<Record<string, { count: number; revenue: number }>>((acc, o) => {
+                  const city = o.shipping_addr?.city || o.customers?.city || "Other";
+                  if (!acc[city]) acc[city] = { count: 0, revenue: 0 };
+                  acc[city].count += 1;
+                  acc[city].revenue += Number(o.total_amount || 0);
+                  return acc;
+                }, {})
+              )
+                .sort((a, b) => b[1].revenue - a[1].revenue)
+                .map(([city, stats]) => (
+                  <div key={city} className="rounded-md bg-surface-container-low border border-outline-variant p-3.5">
+                    <p className="font-headline text-sm font-semibold text-on-surface">{city}</p>
+                    <p className="font-mono text-base font-semibold text-primary tabular-nums">
+                      ₹{stats.revenue.toLocaleString("en-IN")}
+                    </p>
+                    <p className="text-xs text-on-surface-variant">{stats.count} {stats.count === 1 ? "order" : "orders"}</p>
+                  </div>
+                ))}
+            </div>
+          </article>
         </div>
       )}
 
