@@ -1,90 +1,151 @@
 "use client";
 
 import Link from "next/link";
-import { Trash2, ArrowRight } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useCart } from "@/components/CartContext";
 
 export default function CartPage() {
-  const { items, subtotal, updateQty, removeItem } = useCart();
+  const { items, count, subtotal, updateQty, removeItem } = useCart();
 
   if (items.length === 0) {
     return (
-      <div className="rounded-3xl border border-neutral-200 bg-white p-14 text-center">
-        <h1 className="text-2xl font-semibold">Your cart is empty</h1>
-        <p className="mt-2 text-sm text-neutral-500">Add a few essentials from the catalog to get started.</p>
+      <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-14 text-center">
+        <h1 className="font-headline text-2xl font-bold text-on-surface">Your Shopping Bag is empty</h1>
+        <p className="mt-2 text-sm text-on-surface-variant">Add curated essentials from Zyro to get started.</p>
         <Link
           href="/products"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-6 py-2.5 text-sm font-medium text-white"
+          className="mt-6 inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-7 py-3 text-sm font-semibold hover:bg-primary-container transition-colors"
         >
-          Browse Products
+          Shop Collection
         </Link>
       </div>
     );
   }
 
+  const estimatedGst = Math.round(subtotal * 0.18);
+
   return (
-    <div className="grid gap-8 lg:grid-cols-3">
-      <div className="space-y-4 lg:col-span-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Shopping Cart</h1>
-        {items.map(({ product, quantity }) => (
-          <div
-            key={product.id}
-            className="flex items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-4"
-          >
-            <div>
-              <p className="text-xs text-neutral-500">{product.category}</p>
-              <Link href={`/products/${product.id}`} className="font-medium hover:underline">
-                {product.name}
-              </Link>
-              <p className="mt-1 text-sm text-neutral-600">₹{Number(product.price).toFixed(2)} each</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <input
-                type="number"
-                min={1}
-                value={quantity}
-                onChange={(e) => updateQty(product.id, Number(e.target.value))}
-                className="w-16 rounded-lg border border-neutral-300 px-2 py-1 text-center text-sm"
-              />
-              <span className="w-24 text-right font-medium">
-                ₹{(Number(product.price) * quantity).toFixed(2)}
-              </span>
-              <button
-                onClick={() => removeItem(product.id)}
-                className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-red-600"
-                aria-label="Remove item"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        ))}
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-headline text-3xl font-bold text-on-surface">
+          Your Shopping Bag ({count} {count === 1 ? "item" : "items"})
+        </h1>
+        <p className="text-sm text-on-surface-variant">
+          You qualify for complimentary express delivery across India.
+        </p>
       </div>
 
-      <div className="h-fit rounded-2xl border border-neutral-200 bg-white p-6">
-        <h2 className="text-lg font-semibold">Order Summary</h2>
-        <div className="mt-4 space-y-2 text-sm">
-          <div className="flex justify-between text-neutral-600">
-            <span>Subtotal</span>
-            <span>₹{subtotal.toFixed(2)}</span>
-          </div>
-          <div className="flex justify-between text-neutral-600">
-            <span>Shipping</span>
-            <span className="text-emerald-600">Free</span>
-          </div>
-          <div className="flex justify-between border-t border-neutral-200 pt-3 text-base font-semibold">
-            <span>Total</span>
-            <span>₹{subtotal.toFixed(2)}</span>
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-8 flex flex-col gap-4">
+          {items.map(({ product, quantity }) => (
+            <article
+              key={product.id}
+              className="rounded-lg bg-surface-container-lowest border border-outline-variant p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+            >
+              <div className="w-24 h-24 shrink-0 rounded-md overflow-hidden bg-surface-container-low flex items-center justify-center text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                {product.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={product.image_url} alt={product.name} className="w-full h-full object-cover" />
+                ) : (
+                  product.category
+                )}
+              </div>
+
+              <div className="flex-1 flex flex-col gap-0.5">
+                <span className="text-xs font-semibold text-on-surface-variant">
+                  {product.category}{product.sub_category ? ` · ${product.sub_category}` : ""}
+                </span>
+                <Link href={`/products/${product.id}`} className="font-headline text-base font-semibold text-on-surface hover:text-primary">
+                  {product.name}
+                </Link>
+                <span className="text-xs text-on-surface-variant">
+                  ₹{Number(product.price).toLocaleString("en-IN")} each
+                </span>
+              </div>
+
+              <div className="flex items-center gap-4 self-end sm:self-center">
+                <div className="inline-flex items-center rounded-full bg-surface-container-low border border-outline-variant px-2 py-0.5 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => updateQty(product.id, quantity - 1)}
+                    className="w-6 h-6 rounded-full hover:bg-surface-container font-semibold text-sm"
+                  >
+                    −
+                  </button>
+                  <span className="font-mono text-sm tabular-nums">{quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => updateQty(product.id, quantity + 1)}
+                    className="w-6 h-6 rounded-full hover:bg-surface-container font-semibold text-sm"
+                  >
+                    +
+                  </button>
+                </div>
+                <span className="font-mono text-sm font-semibold text-on-surface tabular-nums w-24 text-right">
+                  ₹{(Number(product.price) * quantity).toLocaleString("en-IN")}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeItem(product.id)}
+                  aria-label="Remove item"
+                  className="text-on-surface-variant hover:text-error"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
-        <Link
-          href="/checkout"
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-neutral-900 py-3 text-sm font-medium text-white hover:bg-neutral-800"
-        >
-          Proceed to Checkout <ArrowRight className="h-4 w-4" />
-        </Link>
+
+        <aside className="lg:col-span-4 rounded-lg bg-surface-container-lowest border border-outline-variant p-6 shadow-sm flex flex-col gap-4">
+          <h2 className="font-headline text-xl font-semibold text-on-surface">Order Summary</h2>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              placeholder="Promo code (e.g. ZYRO10)"
+              className="flex-1 rounded-full bg-surface-container-low border border-outline-variant px-4 py-2 text-xs text-on-surface focus:border-primary outline-none"
+            />
+            <button
+              type="button"
+              className="rounded-full bg-surface-container-low border border-outline-variant px-4 py-2 text-xs font-semibold text-on-surface hover:border-primary"
+            >
+              Apply
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-b border-outline-variant py-4 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-on-surface-variant">Subtotal ({count} items)</span>
+              <span className="font-mono font-semibold tabular-nums">₹{subtotal.toLocaleString("en-IN")}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-on-surface-variant">Express Delivery</span>
+              <span className="font-semibold text-success">Free</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-on-surface-variant">Estimated GST (included)</span>
+              <span className="font-mono text-on-surface-variant tabular-nums">₹{estimatedGst.toLocaleString("en-IN")}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="font-headline text-base font-semibold">Total</span>
+            <span className="font-mono text-xl font-semibold tabular-nums">₹{subtotal.toLocaleString("en-IN")}</span>
+          </div>
+
+          <Link
+            href="/checkout"
+            className="w-full inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-6 py-3 text-sm font-semibold hover:bg-primary-container transition-colors"
+          >
+            Proceed to Checkout
+          </Link>
+
+          <p className="text-xs text-on-surface-variant text-center">
+            UPI, Credit/Debit Cards, EMI &amp; COD available at checkout
+          </p>
+        </aside>
       </div>
     </div>
   );
 }
-

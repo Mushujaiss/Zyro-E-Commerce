@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ShoppingBag } from "lucide-react";
+import { ShoppingBag, Heart } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Product } from "@/lib/types";
 import { useCart } from "@/components/CartContext";
@@ -26,14 +26,16 @@ export default function ProductDetailPage() {
   }, [id]);
 
   if (loading) {
-    return <div className="py-16 text-center text-sm text-neutral-500">Loading product...</div>;
+    return <div className="py-16 text-center text-sm text-on-surface-variant">Loading product...</div>;
   }
 
   if (!product) {
     return (
       <div className="space-y-4 py-16 text-center">
-        <p className="text-neutral-600">Product not found.</p>
-        <Link href="/products" className="text-sm font-medium underline">Back to catalog</Link>
+        <p className="text-on-surface-variant">Product not found.</p>
+        <Link href="/products" className="text-sm font-semibold text-primary underline">
+          Back to catalog
+        </Link>
       </div>
     );
   }
@@ -46,58 +48,109 @@ export default function ProductDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link href="/products" className="inline-flex items-center gap-1.5 text-sm text-neutral-600 hover:text-neutral-900">
-        <ArrowLeft className="h-4 w-4" /> Back to catalog
-      </Link>
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-semibold text-on-surface-variant">
+        <Link href="/" className="hover:text-primary">Home</Link>
+        <span>/</span>
+        <Link href={`/products?category=${encodeURIComponent(product.category)}`} className="hover:text-primary">
+          {product.category}
+        </Link>
+        <span>/</span>
+        <span className="text-on-surface">{product.name}</span>
+      </nav>
 
-      <div className="grid gap-10 rounded-3xl border border-neutral-200 bg-white p-6 md:grid-cols-2 md:p-10">
-        <div className="flex aspect-square items-center justify-center rounded-2xl bg-neutral-100 text-sm uppercase tracking-widest text-neutral-400">
-          {product.image_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.image_url} alt={product.name} className="h-full w-full rounded-2xl object-cover" />
-          ) : (
-            product.category
-          )}
+      {/* Main Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="lg:col-span-7">
+          <div className="rounded-lg bg-surface-container-lowest border border-outline-variant overflow-hidden flex items-center justify-center h-80 sm:h-[460px]">
+            {product.image_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={product.image_url} alt={product.name} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-sm font-semibold uppercase tracking-widest text-on-surface-variant">
+                {product.category}
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-col justify-center space-y-5">
+        <div className="lg:col-span-5 flex flex-col gap-5">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
-              {product.category}{product.sub_category ? ` • ${product.sub_category}` : ""}
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">{product.name}</h1>
-            <p className="mt-3 text-2xl font-semibold">₹{Number(product.price).toFixed(2)}</p>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="text-xs font-semibold text-primary">
+                {product.category}{product.sub_category ? ` · ${product.sub_category}` : ""}
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-xs font-semibold">
+                {product.stock > 0 ? "In Stock" : "Out of Stock"}
+              </span>
+            </div>
+            <h1 className="font-headline text-3xl font-bold text-on-surface">{product.name}</h1>
+            <div className="mt-1 flex items-center gap-2 text-xs">
+              <span className="font-semibold text-secondary">★ 4.8</span>
+              <span className="text-on-surface-variant">(Verified Zyro listing)</span>
+            </div>
           </div>
 
-          <p className="text-sm leading-relaxed text-neutral-600">
-            {product.description || "Curated modern essential crafted for quality and durability."}
+          <div className="flex items-baseline gap-3">
+            <span className="font-mono text-2xl font-semibold text-on-surface tabular-nums">
+              ₹{Number(product.price).toLocaleString("en-IN")}
+            </span>
+            <span className="text-xs text-on-surface-variant">Inclusive of all taxes · Free delivery</span>
+          </div>
+
+          <p className="text-sm text-on-surface-variant leading-relaxed">
+            {product.description || "Curated essential crafted for everyday durability and refined living."}
           </p>
 
-          <p className="text-xs text-neutral-500">
-            In stock: <span className="font-medium text-neutral-900">{product.stock}</span> units
-            {product.product_code ? ` • SKU: ${product.product_code}` : ""}
-          </p>
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 pt-1">
+            <div className="inline-flex items-center rounded-full bg-surface-container-lowest border border-outline-variant px-2 py-1 gap-4">
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                className="w-8 h-8 rounded-full hover:bg-surface-container-low font-semibold"
+              >
+                −
+              </button>
+              <span className="font-mono text-sm font-semibold tabular-nums">{qty}</span>
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.min(Math.max(1, product.stock), q + 1))}
+                className="w-8 h-8 rounded-full hover:bg-surface-container-low font-semibold"
+              >
+                +
+              </button>
+            </div>
 
-          <div className="flex items-center gap-3 pt-2">
-            <input
-              type="number"
-              min={1}
-              max={Math.max(1, product.stock)}
-              value={qty}
-              onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
-              className="w-20 rounded-full border border-neutral-300 px-4 py-2.5 text-center text-sm"
-            />
             <button
               onClick={handleAdd}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-neutral-900 px-6 py-3 text-sm font-medium text-white hover:bg-neutral-800"
+              className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-6 py-3 text-sm font-semibold hover:bg-primary-container transition-colors"
             >
               <ShoppingBag className="h-4 w-4" />
-              {added ? "Added to cart!" : "Add to Cart"}
+              {added ? "Added to Bag!" : "Add to Bag"}
             </button>
+
+            <button
+              type="button"
+              aria-label="Save to wishlist"
+              className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low"
+            >
+              <Heart className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="rounded-lg bg-surface-container-low border border-outline-variant p-4 space-y-2">
+            <h2 className="text-xs font-semibold text-on-surface">Specifications</h2>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <span className="text-on-surface-variant">SKU</span>
+              <span className="font-mono text-on-surface">{product.product_code || "—"}</span>
+              <span className="text-on-surface-variant">Available Stock</span>
+              <span className="font-mono text-on-surface">{product.stock} units</span>
+              <span className="text-on-surface-variant">Payment Modes</span>
+              <span className="text-on-surface">UPI, Cards, EMI, COD</span>
+            </div>
           </div>
         </div>
       </div>
     </div>
   );
 }
-
